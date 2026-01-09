@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}Главная - {{ app_name }}{% endblock %}
+
+{% block content %}
+<!-- Заголовок -->
+<div class="row mb-3">
+    <div class="col-12">
+        <h2 class="mb-0">
+            <i class="fas fa-tachometer-alt me-2"></i>
+            Панель управления
+        </h2>
+    </div>
+</div>
+
+<!-- Статистика -->
+<div class="row mb-3">
+    <div class="col-md-3 mb-3">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title"><i class="fas fa-server me-2"></i>Хосты</h5>
+                <h3 class="mb-0">{{ hosts_count }}</h3>
+                <small class="text-muted">Активных: {{ active_hosts }}</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title"><i class="fas fa-file-code me-2"></i>Playbooks</h5>
+                <h3 class="mb-0">{{ playbooks_count }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title"><i class="fas fa-check-circle me-2"></i>Успешных</h5>
+                <h3 class="mb-0 text-success">{{ success_count }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title"><i class="fas fa-times-circle me-2"></i>Ошибок</h5>
+                <h3 class="mb-0 text-danger">{{ failed_count }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Последние выполнения -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-history me-2"></i>Последние выполнения</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Playbook</th>
+                                <th>Хост</th>
+                                <th>Статус</th>
+                                <th>Время начала</th>
+                                <th>Длительность</th>
+                                <th>Выполнил</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if recent_executions %}
+                                {% for exec in recent_executions %}
+                                <tr>
+                                    <td>{{ exec.playbook.name if exec.playbook else 'N/A' }}</td>
+                                    <td>{{ exec.host.name if exec.host else 'N/A' }}</td>
+                                    <td>
+                                        {% if exec.status == 'success' %}
+                                            <span class="badge bg-success">Успешно</span>
+                                        {% elif exec.status == 'failed' %}
+                                            <span class="badge bg-danger">Ошибка</span>
+                                        {% elif exec.status == 'running' %}
+                                            <span class="badge bg-warning">Выполняется</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">{{ exec.status }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if exec.started_at %}
+                                            {{ exec.started_at.strftime('%Y-%m-%d %H:%M:%S') }}
+                                        {% else %}
+                                            -
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if exec.duration_seconds %}
+                                            {{ exec.duration_seconds }} сек
+                                        {% else %}
+                                            -
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ exec.executed_by.username if exec.executed_by else '-' }}</td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted">Нет выполненных playbooks</td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

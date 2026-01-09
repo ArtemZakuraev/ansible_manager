@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}Настройки системы - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="row mb-3">
+    <div class="col-12">
+        <h2 class="mb-0"><i class="fas fa-cog me-2"></i>Настройки системы</h2>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">SSL/TLS настройки</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="/settings/update">
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="ssl_enabled" name="ssl_enabled" value="true" 
+                                   {% if app_settings.ssl_enabled %}checked{% endif %}>
+                            <label class="form-check-label" for="ssl_enabled">
+                                Включить SSL/TLS
+                            </label>
+                        </div>
+                        <small class="form-text text-muted">
+                            При включении SSL система будет работать по HTTPS. Необходимо указать пути к сертификату и ключу.
+                        </small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="ssl_cert_path" class="form-label">Путь к SSL сертификату (.crt файл)</label>
+                        <input type="text" class="form-control" id="ssl_cert_path" name="ssl_cert_path" 
+                               value="{{ app_settings.ssl_cert_path or '' }}" 
+                               placeholder="/app/ssl/certificate.crt">
+                        <small class="form-text text-muted">
+                            Укажите абсолютный путь к файлу сертификата внутри контейнера. 
+                            Например: /app/ssl/certificate.crt
+                        </small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="ssl_key_path" class="form-label">Путь к SSL ключу (.key файл)</label>
+                        <input type="text" class="form-control" id="ssl_key_path" name="ssl_key_path" 
+                               value="{{ app_settings.ssl_key_path or '' }}" 
+                               placeholder="/app/ssl/private.key">
+                        <small class="form-text text-muted">
+                            Укажите абсолютный путь к файлу приватного ключа внутри контейнера. 
+                            Например: /app/ssl/private.key
+                        </small>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Важно:</strong> После изменения настроек SSL необходимо перезапустить контейнер:
+                        <code>docker-compose restart ansible_web</code>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save me-2"></i>Сохранить настройки
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if app_settings.ssl_enabled %}
+<div class="row mt-3">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="fas fa-lock me-2"></i>Статус SSL</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>SSL/TLS включен</strong></p>
+                <p>Сертификат: <code>{{ app_settings.ssl_cert_path }}</code></p>
+                <p>Ключ: <code>{{ app_settings.ssl_key_path }}</code></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="row mt-3">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0"><i class="fas fa-unlock me-2"></i>Статус SSL</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>SSL/TLS отключен</strong></p>
+                <p>Система работает по HTTP.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

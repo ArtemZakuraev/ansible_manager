@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}Хосты - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="row mb-3">
+    <div class="col-12 d-flex justify-content-between align-items-center">
+        <h2 class="mb-0"><i class="fas fa-network-wired me-2"></i>Управление хостами</h2>
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createHostModal">
+            <i class="fas fa-plus me-1"></i>Добавить хост
+        </button>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Список хостов</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Имя</th>
+                                <th>Hostname</th>
+                                <th>IP адрес</th>
+                                <th>Порт</th>
+                                <th>SSH Ключ</th>
+                                <th>Учетные данные</th>
+                                <th>Статус</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if hosts %}
+                                {% for host in hosts %}
+                                <tr>
+                                    <td>{{ host.name }}</td>
+                                    <td>{{ host.hostname }}</td>
+                                    <td>{{ host.ip_address or '-' }}</td>
+                                    <td>{{ host.port }}</td>
+                                    <td>{{ host.ssh_key.name if host.ssh_key else '-' }}</td>
+                                    <td>{{ host.host_credential.name if host.host_credential else '-' }}</td>
+                                    <td>
+                                        {% if host.is_active %}
+                                            <span class="badge bg-success">Активен</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Неактивен</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <form method="POST" action="/hosts/{{ host.id }}/delete" style="display: inline;">
+                                            <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Вы уверены?')">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="8" class="text-center text-muted">Нет хостов</td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal для создания хоста -->
+<div class="modal fade" id="createHostModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Добавить хост</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="/hosts/create">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Имя</label>
+                        <input type="text" class="form-control" id="name" name="name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="hostname" class="form-label">Hostname</label>
+                        <input type="text" class="form-control" id="hostname" name="hostname" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="ip_address" class="form-label">IP адрес</label>
+                        <input type="text" class="form-control" id="ip_address" name="ip_address">
+                    </div>
+                    <div class="mb-3">
+                        <label for="port" class="form-label">Порт</label>
+                        <input type="number" class="form-control" id="port" name="port" value="22">
+                    </div>
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Описание</label>
+                        <textarea class="form-control" id="description" name="description" rows="3"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="ssh_key_id" class="form-label">SSH Ключ</label>
+                        <select class="form-control" id="ssh_key_id" name="ssh_key_id">
+                            <option value="">Не использовать</option>
+                            {% for key in ssh_keys %}
+                                <option value="{{ key.id }}">{{ key.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="host_credential_id" class="form-label">Учетные данные</label>
+                        <select class="form-control" id="host_credential_id" name="host_credential_id">
+                            <option value="">Не использовать</option>
+                            {% for cred in credentials %}
+                                <option value="{{ cred.id }}">{{ cred.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Создать</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

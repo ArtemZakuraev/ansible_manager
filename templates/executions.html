@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}История выполнений - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="row mb-3">
+    <div class="col-12">
+        <h2 class="mb-0"><i class="fas fa-history me-2"></i>История выполнений</h2>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Список выполнений</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Playbook</th>
+                                <th>Хост</th>
+                                <th>Статус</th>
+                                <th>Время начала</th>
+                                <th>Время завершения</th>
+                                <th>Длительность</th>
+                                <th>Выполнил</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if executions %}
+                                {% for exec in executions %}
+                                <tr>
+                                    <td>{{ exec.playbook.name if exec.playbook else 'N/A' }}</td>
+                                    <td>{{ exec.host.name if exec.host else 'N/A' }}</td>
+                                    <td>
+                                        {% if exec.status == 'success' %}
+                                            <span class="badge bg-success">Успешно</span>
+                                        {% elif exec.status == 'failed' %}
+                                            <span class="badge bg-danger">Ошибка</span>
+                                        {% elif exec.status == 'running' %}
+                                            <span class="badge bg-warning">Выполняется</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">{{ exec.status }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if exec.started_at %}
+                                            {{ exec.started_at.strftime('%Y-%m-%d %H:%M:%S') }}
+                                        {% else %}
+                                            -
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if exec.finished_at %}
+                                            {{ exec.finished_at.strftime('%Y-%m-%d %H:%M:%S') }}
+                                        {% else %}
+                                            -
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if exec.duration_seconds %}
+                                            {{ exec.duration_seconds }} сек
+                                        {% else %}
+                                            -
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ exec.executed_by.username if exec.executed_by else '-' }}</td>
+                                    <td>
+                                        <a href="/executions/{{ exec.id }}" class="btn btn-sm btn-info">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="8" class="text-center text-muted">Нет выполнений</td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

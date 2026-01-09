@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+
+{% block title %}Выполнить Playbook - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="row mb-3">
+    <div class="col-12">
+        <h2 class="mb-0"><i class="fas fa-play me-2"></i>Выполнить Playbook</h2>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Запуск Playbook</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="/execute/run" enctype="multipart/form-data" id="executeForm">
+                    <!-- Выбор Playbook -->
+                    <div class="mb-3">
+                        <label class="form-label">Playbook</label>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="playbook_source" id="playbook_existing" value="existing" checked onchange="togglePlaybookSource()">
+                            <label class="form-check-label" for="playbook_existing">
+                                Выбрать из сохраненных
+                            </label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="playbook_source" id="playbook_upload" value="upload" onchange="togglePlaybookSource()">
+                            <label class="form-check-label" for="playbook_upload">
+                                Загрузить файл
+                            </label>
+                        </div>
+                        
+                        <div id="playbook_existing_div">
+                            <select class="form-control" id="playbook_id" name="playbook_id">
+                                <option value="">Выберите playbook</option>
+                                {% for playbook in playbooks %}
+                                    <option value="{{ playbook.id }}">{{ playbook.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div id="playbook_upload_div" style="display: none;">
+                            <input type="file" class="form-control" id="playbook_file" name="playbook_file" accept=".yml,.yaml">
+                            <small class="form-text text-muted">Загрузите файл .yml или .yaml с playbook</small>
+                        </div>
+                    </div>
+                    
+                    <!-- Выбор Inventory -->
+                    <div class="mb-3">
+                        <label class="form-label">Inventory (Хосты)</label>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="inventory_source" id="inventory_hosts" value="hosts" checked onchange="toggleInventorySource()">
+                            <label class="form-check-label" for="inventory_hosts">
+                                Выбрать из настроенных хостов
+                            </label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="inventory_source" id="inventory_file" value="file" onchange="toggleInventorySource()">
+                            <label class="form-check-label" for="inventory_file">
+                                Загрузить inventory файл
+                            </label>
+                        </div>
+                        
+                        <div id="inventory_hosts_div">
+                            <select class="form-control" id="host_ids" name="host_ids" multiple size="5">
+                                {% for host in hosts %}
+                                    <option value="{{ host.id }}">{{ host.name }} ({{ host.hostname }}{% if host.ip_address %} - {{ host.ip_address }}{% endif %})</option>
+                                {% endfor %}
+                            </select>
+                            <small class="form-text text-muted">Выберите один или несколько хостов (Ctrl+Click для множественного выбора)</small>
+                        </div>
+                        
+                        <div id="inventory_file_div" style="display: none;">
+                            <input type="file" class="form-control" id="inventory_file" name="inventory_file" accept=".ini,.txt,.yml,.yaml">
+                            <small class="form-text text-muted">Загрузите файл inventory в формате .ini, .txt, .yml или .yaml</small>
+                        </div>
+                    </div>
+                    
+                    <!-- Выбор метода авторизации -->
+                    <div class="mb-3">
+                        <label class="form-label">Метод авторизации</label>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="auth_method" id="auth_ssh_key" value="ssh_key" checked onchange="toggleAuthMethod()">
+                            <label class="form-check-label" for="auth_ssh_key">
+                                SSH Ключ
+                            </label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="auth_method" id="auth_credential" value="credential" onchange="toggleAuthMethod()">
+                            <label class="form-check-label" for="auth_credential">
+                                Логин и пароль
+                            </label>
+                        </div>
+                        
+                        <div id="auth_ssh_key_div">
+                            <select class="form-control" id="ssh_key_id" name="ssh_key_id">
+                                <option value="">Выберите SSH ключ</option>
+                                {% for key in ssh_keys %}
+                                    <option value="{{ key.id }}">{{ key.name }}{% if key.description %} - {{ key.description }}{% endif %}</option>
+                                {% endfor %}
+                            </select>
+                            <small class="form-text text-muted">Выберите SSH ключ из списка сохраненных</small>
+                        </div>
+                        
+                        <div id="auth_credential_div" style="display: none;">
+                            <select class="form-control" id="credential_id" name="credential_id">
+                                <option value="">Выберите учетные данные</option>
+                                {% for cred in credentials %}
+                                    <option value="{{ cred.id }}">{{ cred.name }} ({{ cred.username }})</option>
+                                {% endfor %}
+                            </select>
+                            <small class="form-text text-muted">Выберите учетные данные из списка сохраненных</small>
+                        </div>
+                    </div>
+                    
+                    <!-- Дополнительные переменные -->
+                    <div class="mb-3">
+                        <label for="extra_vars" class="form-label">Дополнительные переменные (JSON, опционально)</label>
+                        <textarea class="form-control" id="extra_vars" name="extra_vars" rows="5" placeholder='{"key": "value"}'></textarea>
+                        <small class="form-text text-muted">Укажите дополнительные переменные для playbook в формате JSON</small>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-play me-2"></i>Запустить Playbook
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function togglePlaybookSource() {
+    const existing = document.getElementById('playbook_existing').checked;
+    document.getElementById('playbook_existing_div').style.display = existing ? 'block' : 'none';
+    document.getElementById('playbook_upload_div').style.display = existing ? 'none' : 'block';
+    
+    if (existing) {
+        document.getElementById('playbook_file').removeAttribute('required');
+        document.getElementById('playbook_id').setAttribute('required', 'required');
+    } else {
+        document.getElementById('playbook_id').removeAttribute('required');
+        document.getElementById('playbook_file').setAttribute('required', 'required');
+    }
+}
+
+function toggleInventorySource() {
+    const hosts = document.getElementById('inventory_hosts').checked;
+    document.getElementById('inventory_hosts_div').style.display = hosts ? 'block' : 'none';
+    document.getElementById('inventory_file_div').style.display = hosts ? 'none' : 'block';
+    
+    if (hosts) {
+        document.getElementById('inventory_file').removeAttribute('required');
+        document.getElementById('host_ids').setAttribute('required', 'required');
+    } else {
+        document.getElementById('host_ids').removeAttribute('required');
+        document.getElementById('inventory_file').setAttribute('required', 'required');
+    }
+}
+
+function toggleAuthMethod() {
+    const sshKey = document.getElementById('auth_ssh_key').checked;
+    document.getElementById('auth_ssh_key_div').style.display = sshKey ? 'block' : 'none';
+    document.getElementById('auth_credential_div').style.display = sshKey ? 'none' : 'block';
+    
+    if (sshKey) {
+        document.getElementById('credential_id').removeAttribute('required');
+        document.getElementById('ssh_key_id').setAttribute('required', 'required');
+    } else {
+        document.getElementById('ssh_key_id').removeAttribute('required');
+        document.getElementById('credential_id').setAttribute('required', 'required');
+    }
+}
+
+// Валидация формы
+document.getElementById('executeForm').addEventListener('submit', function(e) {
+    const playbookSource = document.querySelector('input[name="playbook_source"]:checked').value;
+    const inventorySource = document.querySelector('input[name="inventory_source"]:checked').value;
+    const authMethod = document.querySelector('input[name="auth_method"]:checked').value;
+    
+    if (playbookSource === 'existing' && !document.getElementById('playbook_id').value) {
+        e.preventDefault();
+        alert('Выберите playbook из списка');
+        return false;
+    }
+    
+    if (playbookSource === 'upload' && !document.getElementById('playbook_file').files.length) {
+        e.preventDefault();
+        alert('Загрузите файл playbook');
+        return false;
+    }
+    
+    if (inventorySource === 'hosts') {
+        const hostSelect = document.getElementById('host_ids');
+        const selectedHosts = Array.from(hostSelect.selectedOptions).map(opt => opt.value);
+        if (selectedHosts.length === 0) {
+            e.preventDefault();
+            alert('Выберите хотя бы один хост');
+            return false;
+        }
+    }
+    
+    if (inventorySource === 'file' && !document.getElementById('inventory_file').files.length) {
+        e.preventDefault();
+        alert('Загрузите файл inventory');
+        return false;
+    }
+    
+    if (authMethod === 'ssh_key' && !document.getElementById('ssh_key_id').value) {
+        e.preventDefault();
+        alert('Выберите SSH ключ');
+        return false;
+    }
+    
+    if (authMethod === 'credential' && !document.getElementById('credential_id').value) {
+        e.preventDefault();
+        alert('Выберите учетные данные');
+        return false;
+    }
+});
+</script>
+{% endblock %}

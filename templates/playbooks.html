@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}Playbooks - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="row mb-3">
+    <div class="col-12 d-flex justify-content-between align-items-center">
+        <h2 class="mb-0"><i class="fas fa-file-code me-2"></i>Управление Playbooks</h2>
+        {% if user.is_admin %}
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createPlaybookModal">
+            <i class="fas fa-plus me-1"></i>Добавить Playbook
+        </button>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Список Playbooks</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Имя</th>
+                                <th>Описание</th>
+                                <th>Файл</th>
+                                <th>Статус</th>
+                                <th>Создан</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if playbooks %}
+                                {% for playbook in playbooks %}
+                                <tr>
+                                    <td>{{ playbook.name }}</td>
+                                    <td>{{ playbook.description or '-' }}</td>
+                                    <td><code>{{ playbook.file_path.split('/')[-1] }}</code></td>
+                                    <td>
+                                        {% if playbook.is_active %}
+                                            <span class="badge bg-success">Активен</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Неактивен</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ playbook.created_at.strftime('%Y-%m-%d %H:%M') if playbook.created_at else '-' }}</td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted">Нет playbooks</td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if user.is_admin %}
+<!-- Modal для создания Playbook -->
+<div class="modal fade" id="createPlaybookModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Добавить Playbook</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="/playbooks/create" enctype="multipart/form-data">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Имя</label>
+                        <input type="text" class="form-control" id="name" name="name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Описание</label>
+                        <textarea class="form-control" id="description" name="description" rows="3"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="file" class="form-label">Файл Playbook (.yml)</label>
+                        <input type="file" class="form-control" id="file" name="file" accept=".yml,.yaml" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="extra_vars" class="form-label">Дополнительные переменные (JSON, опционально)</label>
+                        <textarea class="form-control" id="extra_vars" name="extra_vars" rows="5" placeholder='{"key": "value"}'></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Создать</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

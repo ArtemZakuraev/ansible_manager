@@ -1,0 +1,66 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Database
+pgdata/
+*.db
+*.sqlite
+
+# Environment
+.env
+.env.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+
+# Docker
+docker-compose.override.yml
+
+# Ansible
+ansible_config/inventory
+ansible_config/ansible.cfg
+ssh_keys/*.key
+ssh_keys/*.pem
+
+# SSL Certificates
+ssl/*.crt
+ssl/*.key
+ssl/*.pem
+ssl/*.cert
+
+# Uploads
+static/uploads/*
+!static/uploads/.gitkeep
+
+# Playbooks (опционально, если хотите хранить их в репозитории, уберите эту строку)
+playbooks/*
+!playbooks/.gitkeep

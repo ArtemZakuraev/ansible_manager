@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Детали выполнения - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="row mb-3">
+    <div class="col-12">
+        <h2 class="mb-0"><i class="fas fa-info-circle me-2"></i>Детали выполнения</h2>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Информация о выполнении</h5>
+            </div>
+            <div class="card-body">
+                <dl class="row">
+                    <dt class="col-sm-3">Playbook:</dt>
+                    <dd class="col-sm-9">{{ execution.playbook.name if execution.playbook else 'N/A' }}</dd>
+                    
+                    <dt class="col-sm-3">Хост:</dt>
+                    <dd class="col-sm-9">{{ execution.host.name if execution.host else 'N/A' }} ({{ execution.host.hostname if execution.host else 'N/A' }})</dd>
+                    
+                    <dt class="col-sm-3">Статус:</dt>
+                    <dd class="col-sm-9">
+                        {% if execution.status == 'success' %}
+                            <span class="badge bg-success">Успешно</span>
+                        {% elif execution.status == 'failed' %}
+                            <span class="badge bg-danger">Ошибка</span>
+                        {% elif execution.status == 'running' %}
+                            <span class="badge bg-warning">Выполняется</span>
+                        {% else %}
+                            <span class="badge bg-secondary">{{ execution.status }}</span>
+                        {% endif %}
+                    </dd>
+                    
+                    <dt class="col-sm-3">Время начала:</dt>
+                    <dd class="col-sm-9">{{ execution.started_at.strftime('%Y-%m-%d %H:%M:%S') if execution.started_at else '-' }}</dd>
+                    
+                    <dt class="col-sm-3">Время завершения:</dt>
+                    <dd class="col-sm-9">{{ execution.finished_at.strftime('%Y-%m-%d %H:%M:%S') if execution.finished_at else '-' }}</dd>
+                    
+                    <dt class="col-sm-3">Длительность:</dt>
+                    <dd class="col-sm-9">{{ execution.duration_seconds }} сек</dd>
+                    
+                    <dt class="col-sm-3">Выполнил:</dt>
+                    <dd class="col-sm-9">{{ execution.executed_by.username if execution.executed_by else '-' }}</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if execution.output %}
+<div class="row mt-3">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Вывод</h5>
+            </div>
+            <div class="card-body">
+                <pre style="background: #f5f5f5; padding: 1rem; border-radius: 4px; overflow-x: auto;"><code>{{ execution.output }}</code></pre>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if execution.error_message %}
+<div class="row mt-3">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0">Ошибка</h5>
+            </div>
+            <div class="card-body">
+                <pre style="background: #ffebee; padding: 1rem; border-radius: 4px; overflow-x: auto;"><code>{{ execution.error_message }}</code></pre>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="row mt-3">
+    <div class="col-12">
+        <a href="/executions" class="btn btn-secondary">
+            <i class="fas fa-arrow-left me-1"></i>Назад к списку
+        </a>
+    </div>
+</div>
+{% endblock %}
